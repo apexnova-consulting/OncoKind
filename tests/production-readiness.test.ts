@@ -90,6 +90,7 @@ test('Homepage flags are resolved on the server before client render', () => {
   assert.equal(home.includes('isAfter90FlagOn'), false);
   assert.match(page, /showFirst72Hours=\{isFeatureEnabled\('feature_first_72_hours'\)\}/);
   assert.equal(layout.includes('apple-mobile-web-app-capable'), false);
+  assert.match(layout, /capable: false/);
   assert.match(layout, /mobile-web-app-capable/);
 });
 

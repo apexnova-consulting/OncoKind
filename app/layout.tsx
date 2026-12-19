@@ -54,6 +54,7 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.json',
   appleWebApp: {
+    capable: false,
     statusBarStyle: 'default',
     title: 'OncoKind',
   },
