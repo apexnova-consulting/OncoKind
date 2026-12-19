@@ -25,7 +25,6 @@ import { ROSEMARIE_SAMPLE } from '@/lib/sample-rosemarie';
 import { cn } from '@/lib/utils';
 import { HOMEPAGE_HERO } from '@/lib/pricing-config';
 import { PUBLIC_HERO_SECONDARY_CTA } from '@/lib/product-v34';
-import { isFeatureEnabled } from '@/lib/feature-flags';
 import { JOURNEY_POSITIONING, JOURNEY_STAGE_HEADLINE, JOURNEY_STAGES } from '@/lib/journey/stages';
 import { RARE_WOMENS_HERO_LINE } from '@/lib/cancers/landings';
 import { SCOPED_RETENTION_BADGE } from '@/lib/legal/retention';
@@ -34,7 +33,6 @@ import {
   AFTER_TREATMENT_FAQ_ANSWER,
   AFTER_TREATMENT_FAQ_QUESTION,
   CONCIERGE_VAULT_RETENTION_CLAIM,
-  isAfter90FlagOn,
 } from '@/lib/after-90/config';
 
 /* ─────────────────────────────────────────────────────────────
@@ -122,41 +120,41 @@ const steps = [
   },
 ];
 
-const faqs = [
-  {
-    q: 'Is this medical advice? Can I trust what OncoKind tells me?',
-    a: "OncoKind is an educational preparation tool. It helps you understand what your loved one's report says and what questions to bring to your oncologist. It is not a substitute for medical advice and never tries to be. Every output is guideline-informed and sourced from public education materials such as NCI resources. Your oncology team remains your primary guide.",
-  },
-  {
-    q: 'Does OncoKind tell me which tests or treatments I need?',
-    a: 'No. OncoKind helps you prepare questions for your care team. Your care team decides what is right for you.',
-  },
-  {
-    q: 'Will anyone contact my providers for me?',
-    a: 'OncoKind Concierge can collect records and follow up with intake offices after you authorize it. A person approves every outbound step. Tools stay self-serve unless you start a Concierge case.',
-  },
-  {
-    q: "What happens to my loved one's medical records after I upload them?",
-    a: isAfter90FlagOn('recordsVault')
-      ? `Tools delete raw report text after processing unless you consent to the Records vault. ${CONCIERGE_VAULT_RETENTION_CLAIM}`
-      : "Your raw file is not retained after processing. We extract what is needed to build your Cancer Profile, then the document is removed. Storage is encrypted. We have never retained raw PHI and our architecture is designed so that we cannot.",
-  },
-  {
-    q: "I'm not very tech-savvy. Is this hard to use?",
-    a: 'The core experience is: upload a PDF, read the plain-English summary, review your question list. That is it. You can see exactly what the output looks like in the sample demo on this page before you create an account. If you can send an email attachment, you can use OncoKind.',
-  },
-  {
-    q: 'My oncologist is very thorough. Do I really need this?',
-    a: 'Most oncologists are thorough, and most appointments are 15 to 20 minutes long, while the family is still processing the diagnosis. OncoKind does not replace your oncologist. It helps you arrive at the appointment with the right questions and understand what you heard afterward.',
-  },
-  {
-    q: "What does 'free' actually include?",
-    a: HOMEPAGE_HERO.paidUnlock,
-  },
-  ...(isAfter90FlagOn('keepPlan')
-    ? [{ q: AFTER_TREATMENT_FAQ_QUESTION, a: AFTER_TREATMENT_FAQ_ANSWER }]
-    : []),
-];
+function homepageFaqs(recordsVaultOn: boolean, keepPlanOn: boolean) {
+  return [
+    {
+      q: 'Is this medical advice? Can I trust what OncoKind tells me?',
+      a: "OncoKind is an educational preparation tool. It helps you understand what your loved one's report says and what questions to bring to your oncologist. It is not a substitute for medical advice and never tries to be. Every output is guideline-informed and sourced from public education materials such as NCI resources. Your oncology team remains your primary guide.",
+    },
+    {
+      q: 'Does OncoKind tell me which tests or treatments I need?',
+      a: 'No. OncoKind helps you prepare questions for your care team. Your care team decides what is right for you.',
+    },
+    {
+      q: 'Will anyone contact my providers for me?',
+      a: 'OncoKind Concierge can collect records and follow up with intake offices after you authorize it. A person approves every outbound step. Tools stay self-serve unless you start a Concierge case.',
+    },
+    {
+      q: "What happens to my loved one's medical records after I upload them?",
+      a: recordsVaultOn
+        ? `Tools delete raw report text after processing unless you consent to the Records vault. ${CONCIERGE_VAULT_RETENTION_CLAIM}`
+        : "Your raw file is not retained after processing. We extract what is needed to build your Cancer Profile, then the document is removed. Storage is encrypted. We have never retained raw PHI and our architecture is designed so that we cannot.",
+    },
+    {
+      q: "I'm not very tech-savvy. Is this hard to use?",
+      a: 'The core experience is: upload a PDF, read the plain-English summary, review your question list. That is it. You can see exactly what the output looks like in the sample demo on this page before you create an account. If you can send an email attachment, you can use OncoKind.',
+    },
+    {
+      q: 'My oncologist is very thorough. Do I really need this?',
+      a: 'Most oncologists are thorough, and most appointments are 15 to 20 minutes long, while the family is still processing the diagnosis. OncoKind does not replace your oncologist. It helps you arrive at the appointment with the right questions and understand what you heard afterward.',
+    },
+    {
+      q: "What does 'free' actually include?",
+      a: HOMEPAGE_HERO.paidUnlock,
+    },
+    ...(keepPlanOn ? [{ q: AFTER_TREATMENT_FAQ_QUESTION, a: AFTER_TREATMENT_FAQ_ANSWER }] : []),
+  ];
+}
 
 /* ─────────────────────────────────────────────────────────────
    HERO INLINE DEMO CARD
@@ -232,7 +230,7 @@ function DemoRow({
    FAQ ACCORDION
 ───────────────────────────────────────────────────────────── */
 
-function FAQAccordion() {
+function FAQAccordion({ faqs }: { faqs: Array<{ q: string; a: string }> }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <div className="divide-y divide-[#cdd8d5] rounded-2xl border border-[#cdd8d5] bg-white overflow-hidden">
@@ -273,7 +271,18 @@ function FAQAccordion() {
    MAIN COMPONENT
 ───────────────────────────────────────────────────────────── */
 
-export function MarketingHome({ signedIn }: { signedIn: boolean }) {
+export function MarketingHome({
+  signedIn,
+  showFirst72Hours,
+  recordsVaultOn,
+  keepPlanOn,
+}: {
+  signedIn: boolean;
+  showFirst72Hours: boolean;
+  recordsVaultOn: boolean;
+  keepPlanOn: boolean;
+}) {
+  const faqs = homepageFaqs(recordsVaultOn, keepPlanOn);
   return (
     <main className="bg-white">
       <FunnelPageView event="landing_view" />
@@ -556,7 +565,7 @@ export function MarketingHome({ signedIn }: { signedIn: boolean }) {
 
       <SectionWave flip fill="var(--bg-base)" />
 
-      {isFeatureEnabled('feature_first_72_hours') ? (
+      {showFirst72Hours ? (
         <section className="bg-white px-4 py-12">
           <div className="mx-auto max-w-[var(--max-width-wide)] rounded-2xl border border-[#cdd8d5] bg-[#f7faf9] p-8">
             <h2 className="text-2xl font-bold text-[#1e2d2b]">Just diagnosed? Start here</h2>
@@ -685,7 +694,7 @@ export function MarketingHome({ signedIn }: { signedIn: boolean }) {
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="mt-10">
-            <FAQAccordion />
+            <FAQAccordion faqs={faqs} />
           </Reveal>
           <Reveal delay={0.2} className="mt-8 text-center">
             <p className="text-sm text-[#5a6b68]">

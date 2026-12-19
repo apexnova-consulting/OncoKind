@@ -25,7 +25,7 @@ export const APPOINTMENT_EXPLANATION_NOTE =
   'Explanation based on established oncology literature. Verify specifics with your care team.';
 
 const DEFAULT_TRIALS_VERIFIED_AT =
-  process.env.NEXT_PUBLIC_CLINICAL_TRIALS_LAST_VERIFIED_AT ?? new Date().toISOString();
+  process.env.NEXT_PUBLIC_CLINICAL_TRIALS_LAST_VERIFIED_AT ?? '2026-12-01T00:00:00.000Z';
 
 export function formatMonthYear(value: string | Date) {
   const date = value instanceof Date ? value : new Date(value);
@@ -36,6 +36,7 @@ export function formatMonthYear(value: string | Date) {
   return new Intl.DateTimeFormat('en-US', {
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(date);
 }
 
@@ -49,6 +50,7 @@ export function formatLongDate(value: string | Date) {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(date);
 }
 

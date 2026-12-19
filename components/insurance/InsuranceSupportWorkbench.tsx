@@ -68,23 +68,33 @@ export function InsuranceSupportWorkbench({
   const [error, setError] = useState<string | null>(null);
   const [decoded, setDecoded] = useState<DecodedResponse | null>(null);
   const [appeal, setAppeal] = useState<AppealResponse | null>(null);
+  const [denialFile, setDenialFile] = useState<File | null>(null);
   const downloadRef = useRef<HTMLAnchorElement>(null);
 
   async function handleAnalyze(e: React.FormEvent) {
     e.preventDefault();
-    if (!denialText.trim()) {
-      setError('Please paste your denial letter text.');
+    if (!denialText.trim() && !denialFile) {
+      setError('Please paste your denial letter text or upload a PDF.');
       return;
     }
     setError(null);
     setAppeal(null);
     setAnalyzing(true);
     try {
-      const res = await fetch('/api/insurance/decode-text', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: denialText }),
-      });
+      const res = denialFile
+        ? await fetch('/api/insurance/decode', {
+            method: 'POST',
+            body: (() => {
+              const formData = new FormData();
+              formData.set('pdf', denialFile);
+              return formData;
+            })(),
+          })
+        : await fetch('/api/insurance/decode-text', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: denialText }),
+          });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || 'Failed to analyze denial letter.');
@@ -161,6 +171,20 @@ export function InsuranceSupportWorkbench({
               placeholder="Paste your denial letter text here…"
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
+            <label htmlFor="denial-letter-file" className="block text-sm font-medium text-slate-700">
+              Or upload a denial letter PDF
+            </label>
+            <input
+              id="denial-letter-file"
+              aria-label="Upload denial letter PDF"
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => {
+                setDenialFile(e.target.files?.[0] ?? null);
+                setError(null);
+              }}
+              className="block w-full text-sm text-slate-700"
+            />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <Button type="submit" disabled={analyzing}>
               {analyzing ? 'Analyzing…' : 'Analyze Denial'}
@@ -216,7 +240,16 @@ export function InsuranceSupportWorkbench({
             Generate a structured appeal packet including a letter of medical necessity, checklist,
             and physician signature block.
           </p>
-          {!appeal ? (
+          {!hasAdvocateAccess ? (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm text-amber-800">
+                The structured appeal packet is included from Caregiver Pro.
+              </p>
+              <Button asChild className="mt-3">
+                <a href="/pricing?plan=pro">Upgrade to Caregiver Pro</a>
+              </Button>
+            </div>
+          ) : !appeal ? (
             <Button onClick={handleGenerateAppeal} disabled={generating}>
               <ShieldCheck className="mr-2 h-4 w-4" aria-hidden />
               {generating ? 'Generating…' : 'Generate Appeal Packet'}

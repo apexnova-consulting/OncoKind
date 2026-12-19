@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { createServerSupabaseClient } from '@/lib/supabase-server';
 import { MarketingHome } from '@/components/marketing/MarketingHome';
+import { isFeatureEnabled } from '@/lib/feature-flags';
+import { isAfter90FlagOn } from '@/lib/after-90/config';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -145,7 +147,12 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }}
       />
-      <MarketingHome signedIn={!!user} />
+      <MarketingHome
+        signedIn={!!user}
+        showFirst72Hours={isFeatureEnabled('feature_first_72_hours')}
+        recordsVaultOn={isAfter90FlagOn('recordsVault')}
+        keepPlanOn={isAfter90FlagOn('keepPlan')}
+      />
     </>
   );
 }

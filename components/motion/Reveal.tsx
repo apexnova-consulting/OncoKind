@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Children, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -19,10 +19,6 @@ export function Reveal({
   y?: number;
   once?: boolean;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) {
-    return <div className={className}>{children}</div>;
-  }
   return (
     <motion.div
       className={cn(className)}
@@ -46,11 +42,7 @@ export function RevealStagger({
   stagger?: number;
   y?: number;
 }) {
-  const reduce = useReducedMotion();
   const items = Children.toArray(children);
-  if (reduce) {
-    return <div className={className}>{children}</div>;
-  }
   return (
     <motion.div className={className}>
       {items.map((child, i) => (

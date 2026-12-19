@@ -34,9 +34,9 @@ export default async function InsuranceSupportPage() {
               <Link href="/pricing?plan=pro">Upgrade to Caregiver Pro</Link>
             </Button>
           </div>
-        ) : (
-          <InsuranceSupportWorkbench hasAdvocateAccess={hasAdvocateAccess || isPro} />
-        )}
+        ) : null}
+
+        <InsuranceSupportWorkbench hasAdvocateAccess={hasAdvocateAccess || isPro} />
       </div>
     </div>
   );

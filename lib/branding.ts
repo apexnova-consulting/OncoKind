@@ -93,7 +93,7 @@ function buildTheme(org: {
       '--brand-primary': primary,
       '--brand-secondary': secondary,
       '--brand-accent': accent,
-      '--brand-logo-url': org.logo_url ?? '',
+      ...(org.logo_url ? { '--brand-logo-url': org.logo_url } : {}),
       '--brand-display-name': org.display_name,
       '--color-primary-900': primary,
       '--color-primary-800': shade(primary, -0.1),

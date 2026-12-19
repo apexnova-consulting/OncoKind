@@ -68,6 +68,31 @@ test('Denial Defense is included from Caregiver Pro on every catalog cell', () =
   assert.equal(hasInsuranceAdvocacyAccess('free'), false);
 });
 
+test('Free users can decode a denial letter while the appeal packet stays on Caregiver Pro', () => {
+  const page = readFileSync(join(ROOT, 'app/(dashboard)/journey/insurance-support/page.tsx'), 'utf8');
+  const workbench = readFileSync(join(ROOT, 'components/insurance/InsuranceSupportWorkbench.tsx'), 'utf8');
+  const sidebar = readFileSync(join(ROOT, 'components/care/JourneySidebar.tsx'), 'utf8');
+  const feature = readFileSync(join(ROOT, 'app/(marketing)/features/insurance-denial-defense/page.tsx'), 'utf8');
+  assert.match(page, /Decode a denial letter on Free/);
+  assert.match(page, /<InsuranceSupportWorkbench hasAdvocateAccess=\{hasAdvocateAccess \|\| isPro\} \/>/);
+  assert.match(workbench, /hasAdvocateAccess/);
+  assert.match(workbench, /structured appeal packet is included from Caregiver Pro/);
+  assert.match(sidebar, /href: '\/journey\/insurance-support'/);
+  assert.equal(sidebar.includes("label: 'Insurance Support', icon: ShieldCheck, paidOnly"), false);
+  assert.match(feature, /user \? '\/journey\/insurance-support' : '\/signup'/);
+});
+
+test('Homepage flags are resolved on the server before client render', () => {
+  const home = readFileSync(join(ROOT, 'components/marketing/MarketingHome.tsx'), 'utf8');
+  const page = readFileSync(join(ROOT, 'app/(marketing)/page.tsx'), 'utf8');
+  const layout = readFileSync(join(ROOT, 'app/layout.tsx'), 'utf8');
+  assert.equal(home.includes('isFeatureEnabled'), false);
+  assert.equal(home.includes('isAfter90FlagOn'), false);
+  assert.match(page, /showFirst72Hours=\{isFeatureEnabled\('feature_first_72_hours'\)\}/);
+  assert.equal(layout.includes('apple-mobile-web-app-capable'), false);
+  assert.match(layout, /mobile-web-app-capable/);
+});
+
 test('HIPAA BAA stays off the public catalog until baa_ready', () => {
   assert.equal(isBaaReady(), false);
   assert.equal(publicCatalogFeatures().some((feature) => feature.id === 'hipaa_baa'), false);
